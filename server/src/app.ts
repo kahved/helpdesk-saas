@@ -1,8 +1,11 @@
 import express from "express";
 import { ticketRouter } from "./routes/ticket.routes.js";
 
+import { integrationRouter } from "./routes/integration.routes.js";
+
 const app = express();
 
+app.use("/api/integrations", integrationRouter);
 app.use(express.json());
 app.use("/api/tickets", ticketRouter);
 

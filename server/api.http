@@ -6,3 +6,16 @@ GET http://127.0.0.1:3000/api/tickets
 GET http://localhost:3000/api/tickets?priority=urgent
 ###
 GET http://localhost:3000/api/tickets?priority=invalid
+
+### Create an integration ticket (repeat with the same externalId to see 200)
+POST http://localhost:3000/api/integrations/tickets
+Content-Type: application/json
+X-API-Key: {{$processEnv INTEGRATION_API_KEY}}
+
+{
+  "externalId": "crm-123",
+  "customerEmail": "emma@example.com",
+  "subject": "Login issue",
+  "message": "Customer cannot sign in.",
+  "severity": "high"
+}
