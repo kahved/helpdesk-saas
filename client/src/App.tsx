@@ -12,7 +12,7 @@ type TicketListState =
 function App() {
   const [state, setState] = useState<TicketListState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
-
+const [selectedPriority, setSelectedPriority] = useState('all')
   useEffect(() => {
     const controller = new AbortController()
 

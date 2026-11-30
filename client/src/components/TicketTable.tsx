@@ -20,6 +20,13 @@ export function TicketTable({ tickets }: { tickets: Ticket[] }) {
     <section className="ticket-panel" aria-labelledby="ticket-heading">
       <div className="panel-heading">
         <h2 id="ticket-heading">All tickets</h2>
+        <select name="priority-filter" id="priority-filter">
+        <option value="all">All</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="urgent">Urgent</option>
+        </select>
         <span className="result-count">
           {tickets.length} {tickets.length === 1 ? 'result' : 'results'}
         </span>
