@@ -11,3 +11,11 @@
 export interface TicketDetail extends Ticket {
   description: string
 }
+
+export interface TicketMessage {
+  id: number
+  message: string
+  sender_name: string
+  sender_role: 'customer' | 'agent' | 'admin'
+  created_at: string
+}

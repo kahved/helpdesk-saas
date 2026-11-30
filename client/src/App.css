@@ -1,3 +1,8 @@
+.ticket-message-history li p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 ﻿.layout {
   width: min(100% - 1.5rem, 76rem);
   margin-inline: auto;

@@ -13,3 +13,11 @@ export interface TicketDetail extends TicketListItem {
 }
 
 export type TicketPriority = TicketListItem['priority']
+
+export interface TicketMessage {
+    id: number;
+    message: string;
+    sender_name: string;
+    sender_role: "customer" | "agent" | "admin";
+    created_at: Date;
+}

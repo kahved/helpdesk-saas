@@ -1,4 +1,4 @@
-import type { Ticket, TicketDetail } from '../types/ticket'
+import type { Ticket, TicketDetail, TicketMessage } from '../types/ticket'
 
 const statuses: readonly Ticket['status'][] = [
   'open', 'in_progress', 'waiting_for_customer', 'resolved', 'closed',
@@ -48,6 +48,27 @@ export async function fetchTickets(signal: AbortSignal): Promise<Ticket[]> {
 
 function isTicketDetail(value: unknown): value is TicketDetail {
   return isTicket(value) && 'description' in value && typeof value.description === 'string'
+}
+
+function isTicketMessage(value: unknown): value is TicketMessage {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const message = value as Record<string, unknown>
+  return typeof message.id === 'number' && Number.isInteger(message.id) &&
+    typeof message.message === 'string' && typeof message.sender_name === 'string' &&
+    (message.sender_role === 'customer' || message.sender_role === 'agent' || message.sender_role === 'admin') &&
+    typeof message.created_at === 'string' && isSerializedDate(message.created_at)
+}
+
+export async function fetchTicketMessages(id: number, signal: AbortSignal): Promise<TicketMessage[]> {
+  const response = await fetch(`/api/tickets/${id}/messages`, { signal })
+  if (!response.ok) {
+    throw new Error(`Could not load message history (HTTP ${response.status}).`)
+  }
+  const data: unknown = await response.json()
+  if (!Array.isArray(data) || !data.every(isTicketMessage)) {
+    throw new Error('The message history API returned an invalid response.')
+  }
+  return data
 }
 
 export async function fetchTicketDetail(id: number, signal: AbortSignal): Promise<TicketDetail | null> {

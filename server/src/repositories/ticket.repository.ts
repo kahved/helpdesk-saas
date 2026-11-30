@@ -1,5 +1,25 @@
 import { pool } from "../config/db.js";
-import type { TicketDetail, TicketListItem, TicketPriority } from "../types/ticket.types.js";
+import type { TicketDetail, TicketListItem, TicketMessage, TicketPriority } from "../types/ticket.types.js";
+
+type MessageRow = TicketMessage | { [Key in keyof TicketMessage]: null };
+
+export async function findTicketMessages(id: number): Promise<TicketMessage[] | null> {
+    const { rows } = await pool.query<MessageRow>(
+        `
+        SELECT messages.id, messages.message, sender.name AS sender_name,
+               sender.role AS sender_role, messages.created_at
+        FROM tickets
+        LEFT JOIN ticket_messages AS messages ON messages.ticket_id = tickets.id
+        LEFT JOIN users AS sender ON sender.id = messages.sender_id
+        WHERE tickets.id = $1
+        ORDER BY messages.created_at ASC, messages.id ASC
+        `,
+        [id],
+    );
+
+    // No rows means no ticket; the LEFT JOIN yields a null message for an empty history.
+    return rows.length === 0 ? null : rows.filter((row): row is TicketMessage => row.id !== null);
+}
 
 export async function findTicketById(id: number): Promise<TicketDetail | null> {
     const { rows } = await pool.query<TicketDetail>(

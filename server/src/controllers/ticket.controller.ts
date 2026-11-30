@@ -1,14 +1,19 @@
 import type { Request, Response } from "express";
-import { getTicketDetail, listTickets } from "../services/ticket.service.js";
+import { getTicketDetail, listTicketMessages, listTickets } from "../services/ticket.service.js";
 import type { TicketPriority } from "../types/ticket.types.js";
 
-export async function getTicket(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const rawId = req.params.id;
+function parseTicketId(rawId: string, res: Response): number | null {
     const id = Number(rawId);
     if (!/^\d+$/.test(rawId) || id < 1 || id > 2_147_483_647) {
         res.status(400).json({ message: "Invalid ticket ID. Expected a positive 32-bit integer." });
-        return;
+        return null;
     }
+    return id;
+}
+
+export async function getTicket(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const id = parseTicketId(req.params.id, res);
+    if (id === null) return;
 
     const ticket = await getTicketDetail(id);
     if (ticket === null) {
@@ -17,6 +22,20 @@ export async function getTicket(req: Request<{ id: string }>, res: Response): Pr
     }
 
     res.status(200).json(ticket);
+}
+
+export async function getTicketMessages(req: Request<{ id: string }>, res: Response): Promise<void> {
+    res.set("Cache-Control", "no-store");
+    const id = parseTicketId(req.params.id, res);
+    if (id === null) return;
+
+    const messages = await listTicketMessages(id);
+    if (messages === null) {
+        res.status(404).json({ message: "Ticket not found." });
+        return;
+    }
+
+    res.status(200).json(messages);
 }
 
 function isTicketPriority(value: unknown): value is TicketPriority {

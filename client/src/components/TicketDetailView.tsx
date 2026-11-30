@@ -1,6 +1,50 @@
 import { useEffect, useState } from 'react'
-import { fetchTicketDetail } from '../api/tickets'
-import type { TicketDetail } from '../types/ticket'
+import { fetchTicketDetail, fetchTicketMessages } from '../api/tickets'
+import type { TicketDetail, TicketMessage } from '../types/ticket'
+
+type MessagesState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; messages: TicketMessage[] }
+
+function TicketMessageHistory({ id }: { id: number }) {
+  const [state, setState] = useState<MessagesState>({ status: 'loading' })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchTicketMessages(id, controller.signal)
+      .then((messages) => {
+        if (!controller.signal.aborted) setState({ status: 'ready', messages })
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        const message = error instanceof Error ? error.message : 'Could not load message history.'
+        setState({ status: 'error', message })
+      })
+    return () => controller.abort()
+  }, [id])
+
+  return (
+    <section className="ticket-message-history" aria-labelledby="ticket-message-heading">
+      <h3 id="ticket-message-heading">Message history</h3>
+      {state.status === 'loading' && <p role="status">Loading messages…</p>}
+      {state.status === 'error' && <p className="ticket-detail-error" role="alert">{state.message}</p>}
+      {state.status === 'ready' && (state.messages.length === 0 ? (
+        <p role="status">No messages yet.</p>
+      ) : (
+        <ol>
+          {state.messages.map((message) => (
+            <li key={message.id}>
+              <strong>{message.sender_name}</strong> ({message.sender_role}) ·{' '}
+              <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString()}</time>
+              <p>{message.message}</p>
+            </li>
+          ))}
+        </ol>
+      ))}
+    </section>
+  )
+}
 
 type DetailState =
   | { status: 'loading' }
@@ -66,6 +110,7 @@ export function TicketDetailView({ id, onBack }: { id: number; onBack: () => voi
                 <dd><time dateTime={state.ticket.created_at}>{new Date(state.ticket.created_at).toLocaleString()}</time></dd>
               </div>
             </dl>
+            <TicketMessageHistory key={state.ticket.id} id={state.ticket.id} />
           </>
         )}
       </div>

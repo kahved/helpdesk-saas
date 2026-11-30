@@ -16,6 +16,16 @@ GET http://localhost:3000/api/tickets/invalid
 ### Missing ticket (404 if this ID does not exist)
 GET http://localhost:3000/api/tickets/2147483647
 
+### Ticket messages (200; use the ID of a seeded demo ticket)
+@demoTicketId = 1
+GET http://127.0.0.1:3000/api/tickets/{{demoTicketId}}/messages
+
+### Invalid ticket ID (400 with demo messages enabled)
+GET http://127.0.0.1:3000/api/tickets/invalid/messages
+
+### Missing ticket (404 if this ID does not exist)
+GET http://127.0.0.1:3000/api/tickets/2147483647/messages
+
 ### Create an integration ticket (repeat with the same externalId to see 200)
 POST http://localhost:3000/api/integrations/tickets
 Content-Type: application/json
