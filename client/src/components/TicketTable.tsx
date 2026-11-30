@@ -15,12 +15,19 @@ const priorityLabels: Record<Ticket['priority'], string> = {
   urgent: 'Urgent',
 }
 
-export function TicketTable({ tickets }: { tickets: Ticket[] }) {
+export function TicketTable(
+  { tickets, selectedPriority, onPriorityChange }:
+ {
+  tickets: Ticket[];
+  selectedPriority: string;
+  onPriorityChange: (priority: string) => void;
+}
+) {
   return (
     <section className="ticket-panel" aria-labelledby="ticket-heading">
       <div className="panel-heading">
         <h2 id="ticket-heading">All tickets</h2>
-        <select name="priority-filter" id="priority-filter">
+        <select name="priority-filter" id="priority-filter" value={selectedPriority} onChange={(event) => onPriorityChange(event.target.value)}>
         <option value="all">All</option>
         <option value="low">Low</option>
         <option value="medium">Medium</option>
