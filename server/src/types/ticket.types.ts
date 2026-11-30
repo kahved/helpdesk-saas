@@ -8,4 +8,8 @@ export interface TicketListItem {
     created_at: Date;
 }
 
+export interface TicketDetail extends TicketListItem {
+    description: string;
+}
+
 export type TicketPriority = TicketListItem['priority']

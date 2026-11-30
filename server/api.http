@@ -7,6 +7,15 @@ GET http://localhost:3000/api/tickets?priority=urgent
 ###
 GET http://localhost:3000/api/tickets?priority=invalid
 
+### Get ticket detail (200 if ticket 1 exists)
+GET http://localhost:3000/api/tickets/1
+
+### Invalid ticket ID (400)
+GET http://localhost:3000/api/tickets/invalid
+
+### Missing ticket (404 if this ID does not exist)
+GET http://localhost:3000/api/tickets/2147483647
+
 ### Create an integration ticket (repeat with the same externalId to see 200)
 POST http://localhost:3000/api/integrations/tickets
 Content-Type: application/json

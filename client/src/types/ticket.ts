@@ -7,3 +7,7 @@
   priority: 'low' | 'medium' | 'high' | 'urgent'
   created_at: string
 }
+
+export interface TicketDetail extends Ticket {
+  description: string
+}

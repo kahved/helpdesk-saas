@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { fetchTickets } from "./api/tickets";
 import { TicketTable } from "./components/TicketTable";
+import { TicketDetailView } from "./components/TicketDetailView";
 import type { Ticket } from "./types/ticket";
 import "./App.css";
 
@@ -13,6 +14,7 @@ function App() {
     const [state, setState] = useState<TicketListState>({ status: "loading" });
     const [attempt, setAttempt] = useState(0);
     const [selectedPriority, setSelectedPriority] = useState("all");
+    const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
     useEffect(() => {
         const controller = new AbortController();
 
@@ -103,19 +105,27 @@ function App() {
                                 </dd>
                             </div>
                         </dl>
-                        <TicketTable
-                            tickets={
-                                selectedPriority === "all"
-                                    ? state.tickets
-                                    : state.tickets.filter(
-                                          (ticket) =>
-                                              ticket.priority ===
-                                              selectedPriority,
-                                      )
-                            }
-                            selectedPriority={selectedPriority}
-                            onPriorityChange={setSelectedPriority}
-                        />
+                        {selectedTicketId !== null ? (
+                            <TicketDetailView
+                                key={selectedTicketId}
+                                id={selectedTicketId}
+                                onBack={() => setSelectedTicketId(null)}
+                            />
+                        ) : (
+                            <TicketTable
+                                tickets={
+                                    selectedPriority === "all"
+                                        ? state.tickets
+                                        : state.tickets.filter(
+                                              (ticket) =>
+                                                  ticket.priority === selectedPriority,
+                                          )
+                                }
+                                selectedPriority={selectedPriority}
+                                onPriorityChange={setSelectedPriority}
+                                onTicketSelect={setSelectedTicketId}
+                            />
+                        )}
                     </>
                 )}
             </main>

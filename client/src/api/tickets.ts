@@ -1,4 +1,4 @@
-import type { Ticket } from '../types/ticket'
+import type { Ticket, TicketDetail } from '../types/ticket'
 
 const statuses: readonly Ticket['status'][] = [
   'open', 'in_progress', 'waiting_for_customer', 'resolved', 'closed',
@@ -41,6 +41,26 @@ export async function fetchTickets(signal: AbortSignal): Promise<Ticket[]> {
 
   if (!Array.isArray(data) || !data.every(isTicket)) {
     throw new Error('The support tickets API returned an invalid response.')
+  }
+
+  return data
+}
+
+function isTicketDetail(value: unknown): value is TicketDetail {
+  return isTicket(value) && 'description' in value && typeof value.description === 'string'
+}
+
+export async function fetchTicketDetail(id: number, signal: AbortSignal): Promise<TicketDetail | null> {
+  const response = await fetch(`/api/tickets/${id}`, { signal })
+
+  if (response.status === 404) return null
+  if (!response.ok) {
+    throw new Error(`Could not load ticket details (HTTP ${response.status}).`)
+  }
+
+  const data: unknown = await response.json()
+  if (!isTicketDetail(data) || data.id !== id) {
+    throw new Error('The ticket details API returned an invalid response.')
   }
 
   return data

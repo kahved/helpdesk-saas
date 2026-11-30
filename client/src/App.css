@@ -168,3 +168,138 @@ tbody tr {
   color: #fff;
   cursor: pointer;
 }
+
+.ticket-toolbar,
+.ticket-detail > .panel-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.5rem 0.85rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ticket-toolbar {
+  justify-content: flex-start;
+}
+
+.ticket-toolbar .result-count {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #eef3f8;
+  font-weight: 600;
+}
+
+.ticket-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline-start: auto;
+  color: #364962;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ticket-filter select,
+.ticket-back-button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #acbdd1;
+  border-radius: 0.5rem;
+  background: #f8faff;
+  color: #173b72;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ticket-filter select:hover,
+.ticket-back-button:hover {
+  border-color: #2357a5;
+  background: #edf4ff;
+}
+
+.ticket-title-button {
+  max-width: 100%;
+  padding: 0.1rem 0;
+  border: 0;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: #174b9a;
+  font-weight: 650;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.ticket-title-button:hover {
+  color: #0d326b;
+}
+
+.ticket-title-button:focus-visible {
+  outline-offset: -1px;
+}
+
+.ticket-detail-body {
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.ticket-detail-body h3 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.ticket-detail-body > p {
+  margin: 0;
+  color: #364962;
+}
+
+.ticket-detail-body > .ticket-description {
+  max-width: 72ch;
+  margin-top: 0.55rem;
+  white-space: pre-wrap;
+}
+
+.ticket-detail-body > .ticket-detail-error {
+  color: #9a1e25;
+}
+
+.ticket-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+
+.ticket-details-grid > div {
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.55rem;
+  background: #f8faff;
+}
+
+.ticket-details-grid dt {
+  color: #526782;
+  font-size: 0.8125rem;
+}
+
+.ticket-details-grid dd {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
+.ticket-details-grid dd[class] {
+  text-transform: capitalize;
+}
+
+@media (max-width: 32rem) {
+  .ticket-filter {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+  }
+
+  .ticket-filter select {
+    flex: 1;
+    min-width: 0;
+  }
+}
