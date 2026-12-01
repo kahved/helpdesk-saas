@@ -1,2 +1,40 @@
 ### Health check
 GET http://localhost:3000/api/health
+### Get all tickets
+GET http://127.0.0.1:3000/api/tickets
+###
+GET http://localhost:3000/api/tickets?priority=urgent
+###
+GET http://localhost:3000/api/tickets?priority=invalid
+
+### Get ticket detail (200 if ticket 1 exists)
+GET http://localhost:3000/api/tickets/1
+
+### Invalid ticket ID (400)
+GET http://localhost:3000/api/tickets/invalid
+
+### Missing ticket (404 if this ID does not exist)
+GET http://localhost:3000/api/tickets/2147483647
+
+### Ticket messages (200; use the ID of a seeded demo ticket)
+@demoTicketId = 1
+GET http://127.0.0.1:3000/api/tickets/{{demoTicketId}}/messages
+
+### Invalid ticket ID (400 with demo messages enabled)
+GET http://127.0.0.1:3000/api/tickets/invalid/messages
+
+### Missing ticket (404 if this ID does not exist)
+GET http://127.0.0.1:3000/api/tickets/2147483647/messages
+
+### Create an integration ticket (repeat with the same externalId to see 200)
+POST http://localhost:3000/api/integrations/tickets
+Content-Type: application/json
+X-API-Key: {{$processEnv INTEGRATION_API_KEY}}
+
+{
+  "externalId": "crm-123",
+  "customerEmail": "emma@example.com",
+  "subject": "Login issue",
+  "message": "Customer cannot sign in.",
+  "severity": "high"
+}
