@@ -2,6 +2,7 @@
 import { fetchTickets } from "./api/tickets";
 import { TicketTable } from "./components/TicketTable";
 import { TicketDetailView } from "./components/TicketDetailView";
+import { TicketList } from "./components/TicketList";
 import type { Ticket } from "./types/ticket";
 import "./App.css";
 
@@ -12,6 +13,7 @@ type TicketListState =
 
 function App() {
     const [state, setState] = useState<TicketListState>({ status: "loading" });
+    const [view, setView] = useState<"overview" | "tickets">("overview");
     const [attempt, setAttempt] = useState(0);
     const [selectedPriority, setSelectedPriority] = useState("all");
     const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
@@ -41,16 +43,28 @@ function App() {
     }
 
     return (
-        <>
-            <header className="app-header">
-                <div className="layout">
-                    <span className="headset" aria-hidden="true" />
-                    Helpdesk
+        <div className="app-shell">
+            <aside className="sidebar" aria-label="Helpdesk">
+                <div className="profile-placeholder" role="img" aria-label="Profile placeholder">
+                    <span aria-hidden="true">HD</span>
                 </div>
-            </header>
-            <main className="layout ticket-page">
-                <h1>Support tickets</h1>
-                <p className="intro">Manage customer support requests.</p>
+                <nav className="sidebar-nav" aria-label="Workspace">
+                    <button type="button" className="sidebar-link" aria-label="Overview" title="Overview"
+                        aria-pressed={view === "overview"} onClick={() => { setView("overview"); setSelectedTicketId(null); }}>
+                        <span className="overview-icon" aria-hidden="true" />
+                    </button>
+                    <button type="button" className="sidebar-link" aria-label="Tickets" title="Tickets"
+                        aria-pressed={view === "tickets"} onClick={() => {
+                            setView("tickets");
+                            setSelectedTicketId(null);
+                        }}>
+                        <span className="tickets-icon" aria-hidden="true" />
+                    </button>
+                </nav>
+            </aside>
+            <main className="ticket-page" id="overview">
+                <h1>{view === "overview" ? "Support tickets" : "Ticket list"}</h1>
+                {view === "overview" && <p className="intro">Manage customer support requests.</p>}
                 {state.status === "loading" && (
                     <p className="notice" role="status">
                         Loading tickets…
@@ -66,7 +80,7 @@ function App() {
                 )}
                 {state.status === "ready" && (
                     <>
-                        <dl className="summary">
+                        {view === "overview" && <dl className="summary">
                             <div>
                                 <dt>Total tickets</dt>
                                 <dd>{state.tickets.length}</dd>
@@ -104,13 +118,15 @@ function App() {
                                     }
                                 </dd>
                             </div>
-                        </dl>
+                        </dl>}
                         {selectedTicketId !== null ? (
                             <TicketDetailView
                                 key={selectedTicketId}
                                 id={selectedTicketId}
                                 onBack={() => setSelectedTicketId(null)}
                             />
+                        ) : view === "tickets" ? (
+                            <TicketList tickets={state.tickets} onTicketSelect={setSelectedTicketId} />
                         ) : (
                             <TicketTable
                                 tickets={
@@ -129,7 +145,7 @@ function App() {
                     </>
                 )}
             </main>
-        </>
+        </div>
     );
 }
 
