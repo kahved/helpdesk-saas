@@ -19,3 +19,18 @@ export interface TicketMessage {
   sender_role: 'customer' | 'agent' | 'admin'
   created_at: string
 }
+
+export const statusLabels: Record<Ticket['status'], string> = {
+  open: 'Open',
+  in_progress: 'In progress',
+  waiting_for_customer: 'Waiting for customer',
+  resolved: 'Resolved',
+  closed: 'Closed',
+}
+
+export const priorityLabels: Record<Ticket['priority'], string> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  urgent: 'Urgent',
+}

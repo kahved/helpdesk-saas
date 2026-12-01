@@ -1,19 +1,5 @@
-﻿import type { Ticket } from '../types/ticket'
-
-const statusLabels: Record<Ticket['status'], string> = {
-  open: 'Open',
-  in_progress: 'In progress',
-  waiting_for_customer: 'Waiting for customer',
-  resolved: 'Resolved',
-  closed: 'Closed',
-}
-
-const priorityLabels: Record<Ticket['priority'], string> = {
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  urgent: 'Urgent',
-}
+﻿import { priorityLabels, statusLabels } from '../types/ticket'
+import type { Ticket } from '../types/ticket'
 
 export function TicketTable(
   { tickets, selectedPriority, onPriorityChange, onTicketSelect }:
