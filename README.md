@@ -8,7 +8,9 @@ protects the integration endpoint; it does not protect ticket reads.
 
 ## Features
 
-- Ticket list, priority filter, and ticket detail with customer and assignee.
+- Sidebar navigation between a support overview with ticket counts and priority
+  filtering, and a ticket list with previews of the two most recent messages.
+- Ticket detail with customer and assignee information.
 - Read-only chronological message history with sender, role, timestamp, and
   separate loading, error, and empty states. Disabled by default and in production.
 - CRM ticket intake that returns the same ticket ID when an external ID is reused.
@@ -64,10 +66,11 @@ npm --prefix server run dev
 npm --prefix client run dev -- --host 127.0.0.1
 ```
 
-1. Open the local URL printed by Vite. Filter by **High**, then open **Unable to
-   export reports** to see the customer and agent messages.
-2. Return to the list, clear the filter, and open **Account settings not saving**
-   to see the empty history.
+1. Open the local URL printed by Vite. On the **Support tickets** overview,
+   filter by **High** to find **Unable to export reports**.
+2. Select **Tickets** in the sidebar to see message previews. Open **Unable to
+   export reports** to read the full conversation in chronological order. Return
+   to the list and open **Account settings not saving** to see an empty history.
 3. Optionally send the CRM request in `server/api.http` twice with the same
    external ID: expect `201` on first creation and `200` with the same ID on replay.
    Provide the integration key privately to your HTTP client and refresh the list
