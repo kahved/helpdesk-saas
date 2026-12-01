@@ -45,11 +45,16 @@ function RecentMessages({ id }: { id: number }) {
   )
 }
 
-export function TicketList({ tickets, onTicketSelect }: {
+export function TicketList({ tickets, isFiltered, onTicketSelect }: {
   tickets: Ticket[]
+  isFiltered: boolean
   onTicketSelect: (id: number) => void
 }) {
-  if (tickets.length === 0) return <p className="notice">No support tickets yet.</p>
+  if (tickets.length === 0) return (
+    <p className="notice" role="status">
+      {isFiltered ? 'No tickets match this priority.' : 'No support tickets yet.'}
+    </p>
+  )
 
   return (
     <ul className="ticket-preview-list">

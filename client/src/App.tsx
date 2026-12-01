@@ -3,6 +3,7 @@ import { fetchTickets } from "./api/tickets";
 import { TicketTable } from "./components/TicketTable";
 import { TicketDetailView } from "./components/TicketDetailView";
 import { TicketList } from "./components/TicketList";
+import { priorityLabels } from "./types/ticket";
 import type { Ticket } from "./types/ticket";
 import "./App.css";
 
@@ -15,6 +16,7 @@ function App() {
     const [state, setState] = useState<TicketListState>({ status: "loading" });
     const [view, setView] = useState<"overview" | "tickets">("overview");
     const [attempt, setAttempt] = useState(0);
+    const [listPriority, setListPriority] = useState("all");
     const [selectedPriority, setSelectedPriority] = useState("all");
     const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
     useEffect(() => {
@@ -52,6 +54,7 @@ function App() {
                     <button type="button" className="sidebar-link" aria-label="Overview" title="Overview"
                         aria-pressed={view === "overview"} onClick={() => { setView("overview"); setSelectedTicketId(null); }}>
                         <span className="overview-icon" aria-hidden="true" />
+                        <span className="sidebar-label">Overview</span>
                     </button>
                     <button type="button" className="sidebar-link" aria-label="Tickets" title="Tickets"
                         aria-pressed={view === "tickets"} onClick={() => {
@@ -59,11 +62,29 @@ function App() {
                             setSelectedTicketId(null);
                         }}>
                         <span className="tickets-icon" aria-hidden="true" />
+                        <span className="sidebar-label">Tickets</span>
                     </button>
                 </nav>
             </aside>
             <main className="ticket-page" id="overview">
-                <h1>{view === "overview" ? "Support tickets" : "Ticket list"}</h1>
+                {view === "tickets" ? (
+                    <header className="ticket-list-bar">
+                        <h1>Ticket list</h1>
+                        {selectedTicketId === null && (
+                            <label className="ticket-list-filter">
+                                <span>Priority</span>
+                                <select value={listPriority} onChange={(event) => setListPriority(event.target.value)}>
+                                    <option value="all">All priorities</option>
+                                    {Object.entries(priorityLabels).map(([priority, label]) => (
+                                        <option key={priority} value={priority}>{label}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        )}
+                    </header>
+                ) : (
+                    <h1>Support tickets</h1>
+                )}
                 {view === "overview" && <p className="intro">Manage customer support requests.</p>}
                 {state.status === "loading" && (
                     <p className="notice" role="status">
@@ -126,7 +147,13 @@ function App() {
                                 onBack={() => setSelectedTicketId(null)}
                             />
                         ) : view === "tickets" ? (
-                            <TicketList tickets={state.tickets} onTicketSelect={setSelectedTicketId} />
+                            <TicketList
+                                tickets={listPriority === "all"
+                                    ? state.tickets
+                                    : state.tickets.filter((ticket) => ticket.priority === listPriority)}
+                                isFiltered={listPriority !== "all"}
+                                onTicketSelect={setSelectedTicketId}
+                            />
                         ) : (
                             <TicketTable
                                 tickets={
